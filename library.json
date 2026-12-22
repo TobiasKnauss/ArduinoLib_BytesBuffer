@@ -1,6 +1,6 @@
 {
   "name": "BytesBuffer",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A byte-based linear buffer or ring buffer with independent read and write access.",
   "keywords": ["Arduino", "buffer", "linear buffer", "ring buffer", "read", "write", "checksum", "crc"],
   "repository": {
