@@ -1,0 +1,23 @@
+{
+  "name": "BytesBuffer",
+  "version": "0.4.0",
+  "description": "A byte-based linear buffer or ring buffer with independent read and write access.",
+  "keywords": ["Arduino", "byte order", "endianess"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TobiasKnauss/ArduinoLib_BytesBuffer"
+  },
+  "authors": [
+    {
+      "name": "Tobias Knauss",
+      "email": "tobias.knauss@web.de"
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": "atmelavr",
+  "headers": "BytesBuffer.h",
+  "dependencies": {
+    "frankboesing/FastCRC": "^1.41"
+  }
+}

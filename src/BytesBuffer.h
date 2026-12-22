@@ -25,10 +25,10 @@ private:
 public:
   //-------------------- static --------------------
 
-  static bool Create (uint16_t      i_RingBufferLength,
+  static bool Create (uint16_t      i_DataLength,
                       uint8_t       i_DefaultValue,
                       bool          i_IsRingBuffer,
-                      BytesBuffer*& o_pRingBuffer);
+                      BytesBuffer*& o_pBytesBuffer);
 
   //-------------------- instance --------------------
 
