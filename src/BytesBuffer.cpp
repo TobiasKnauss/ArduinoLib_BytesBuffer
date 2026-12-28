@@ -106,13 +106,17 @@ bool BytesBuffer::Clear_FromTo (uint16_t  i_StartAddress,
 }
 
 //--------------------------------------------------------------------
-bool BytesBuffer::MoveReadPointer (uint16_t i_Count)
+bool BytesBuffer::MoveReadPointer (int32_t i_Count)
 {
+  if (abs (i_Count) > m_DataLength)
+    return false;
+
   uint8_t* pCurrentRead = m_pCurrentRead + i_Count;
 
   if (!m_IsRingBuffer)  // Notice: The pointer of a linear buffer may point to the first position after the buffer, but not to any position beyond that.
   {
-    if (pCurrentRead > m_pAfterData)
+    if (pCurrentRead > m_pAfterData
+    ||  pCurrentRead < m_pData)
       return false;
 
     m_pCurrentRead = pCurrentRead;
@@ -121,30 +125,11 @@ bool BytesBuffer::MoveReadPointer (uint16_t i_Count)
 
   if (pCurrentRead >= m_pAfterData)
     pCurrentRead -= m_DataLength;
-  if (pCurrentRead >= m_pAfterData)
-    return false;
-
-  m_pCurrentRead = pCurrentRead;
-  return true;
-}
-
-//--------------------------------------------------------------------
-bool BytesBuffer::MoveReadPointerBackward (uint16_t i_Count)
-{
-  uint8_t* pCurrentRead = m_pCurrentRead - i_Count;
-
-  if (!m_IsRingBuffer)  // Notice: The pointer of a linear buffer may point to the first position after the buffer, but not to any position beyond that.
-  {
-    if (pCurrentRead < m_pData)
-      return false;
-
-    m_pCurrentRead = pCurrentRead;
-    return true;
-  }
-
   if (pCurrentRead < m_pData)
     pCurrentRead += m_DataLength;
-  if (pCurrentRead < m_pData)
+
+  if (pCurrentRead >= m_pAfterData
+  ||  pCurrentRead < m_pData)
     return false;
 
   m_pCurrentRead = pCurrentRead;
@@ -152,13 +137,17 @@ bool BytesBuffer::MoveReadPointerBackward (uint16_t i_Count)
 }
 
 //--------------------------------------------------------------------
-bool BytesBuffer::MoveWritePointer (uint16_t i_Count)
+bool BytesBuffer::MoveWritePointer (int32_t i_Count)
 {
+  if (abs (i_Count) > m_DataLength)
+    return false;
+
   uint8_t* pCurrentWrite = m_pCurrentWrite + i_Count;
 
   if (!m_IsRingBuffer)  // Notice: The pointer of a linear buffer may point to the first position after the buffer, but not to any position beyond that.
   {
-    if (pCurrentWrite > m_pAfterData)
+    if (pCurrentWrite > m_pAfterData
+    ||  pCurrentWrite < m_pData)
       return false;
 
     m_pCurrentWrite = pCurrentWrite;
@@ -167,30 +156,11 @@ bool BytesBuffer::MoveWritePointer (uint16_t i_Count)
 
   if (pCurrentWrite >= m_pAfterData)
     pCurrentWrite -= m_DataLength;
-  if (pCurrentWrite >= m_pAfterData)
-    return false;
-
-  m_pCurrentWrite = pCurrentWrite;
-  return true;
-}
-
-//--------------------------------------------------------------------
-bool BytesBuffer::MoveWritePointerBackward (uint16_t i_Count)
-{
-  uint8_t* pCurrentWrite = m_pCurrentWrite - i_Count;
-
-  if (!m_IsRingBuffer)  // Notice: The pointer of a linear buffer may point to the first position after the buffer, but not to any position beyond that.
-  {
-    if (pCurrentWrite < m_pData)
-      return false;
-
-    m_pCurrentWrite = pCurrentWrite;
-    return true;
-  }
-
   if (pCurrentWrite < m_pData)
     pCurrentWrite += m_DataLength;
-  if (pCurrentWrite < m_pData)
+
+  if (pCurrentWrite >= m_pAfterData
+  ||  pCurrentWrite < m_pData)
     return false;
 
   m_pCurrentWrite = pCurrentWrite;
@@ -431,7 +401,7 @@ bool BytesBuffer::ReadValueAndMovePtr ( int32_t&  o_Value,
 //--------------------------------------------------------------------
 bool BytesBuffer::MovePtrBackAndReadValue (uint8_t& o_Value)
 {
-  if (!MoveReadPointerBackward ())
+  if (!MoveReadPointer (-1))
     return false;
 
   o_Value = *m_pCurrentRead;
@@ -621,7 +591,7 @@ bool BytesBuffer::WriteValueAndMovePtr (int32_t   i_Value,
 //--------------------------------------------------------------------
 bool BytesBuffer::MovePtrBackAndWriteValue (uint8_t i_Value)
 {
-  if (!MoveWritePointerBackward ())
+  if (!MoveWritePointer (-1))
     return false;
 
   *m_pCurrentWrite = i_Value;
