@@ -75,8 +75,7 @@ test (BytesBuffer_RingBuffer_MoveSetReadPointer_Test1)
   uint16_t length = 5;
   uint8_t valueUI8 = 0;
   BytesBuffer* pRingBuffer = nullptr;
-  bool result = BytesBuffer::Create (length, defaultValue, true, pRingBuffer);
-  assertTrue (result);
+  assertTrue (BytesBuffer::Create (length, defaultValue, true, pRingBuffer));
 
   //---------- Act & Assert ----------
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
@@ -92,9 +91,23 @@ test (BytesBuffer_RingBuffer_MoveSetReadPointer_Test1)
   pRingBuffer->get_pData ()[0] = newValue1;
 
   //---------- Act & Assert ----------
+  assertTrue  (pRingBuffer->SetReadPointer (0));
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
   assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)0);
+  assertTrue  (pRingBuffer->SetReadPointer (1));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)1);
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)0);
+  assertFalse (pRingBuffer->SetReadPointer (5));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)1);
+  assertTrue  (pRingBuffer->SetReadPointer (4));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)4);
+  assertTrue  (pRingBuffer->SetReadPointer (2));
+  assertFalse (pRingBuffer->SetReadPointer (14));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)2);
+  assertTrue  (pRingBuffer->SetReadPointer (9, true));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)4);
 
+  assertTrue  (pRingBuffer->SetReadPointer (0));
   assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, newValue1);
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)1);
   assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, defaultValue);
@@ -106,29 +119,41 @@ test (BytesBuffer_RingBuffer_MoveSetReadPointer_Test1)
   assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, defaultValue);
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
 
-  assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, newValue1);
+  assertTrue  (pRingBuffer->SetReadPointer (0));
+  assertFalse (pRingBuffer->MoveReadPointer (14));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
+  assertTrue  (pRingBuffer->MoveReadPointer ());
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)1);
+  assertTrue  (pRingBuffer->MoveReadPointer (0));
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)1);
   assertTrue  (pRingBuffer->MoveReadPointer ());
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)2);
-  assertTrue  (pRingBuffer->MoveReadPointer ());
-  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)3);
-  assertTrue  (pRingBuffer->MoveReadPointer (2));
-  assertTrue  (pRingBuffer->MoveReadPointer (5));
+  assertTrue  (pRingBuffer->MoveReadPointer (-2));
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
+  assertTrue  (pRingBuffer->MoveReadPointer (-1));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)4);
+  assertTrue  (pRingBuffer->MoveReadPointer (3));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)2);
+  assertTrue  (pRingBuffer->MoveReadPointer (4));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)1);
+  assertTrue  (pRingBuffer->MoveReadPointer (3));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)4);
   assertFalse (pRingBuffer->MoveReadPointer (14));
-  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)4);
+  assertFalse (pRingBuffer->MoveReadPointer (-8));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)4);
 
+  assertTrue  (pRingBuffer->SetReadPointer (0));
   assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, newValue1);
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)1);
-  assertTrue  (pRingBuffer->SetReadPointer (0));
-  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
+  assertTrue  (pRingBuffer->SetReadPointer (2));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)2);
 
+  assertTrue  (pRingBuffer->SetReadPointer (0));
   assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, newValue1);
   assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, defaultValue);
   assertTrue  (pRingBuffer->MoveReadPointer (2));
   assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, defaultValue);
-  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
-  assertTrue  (pRingBuffer->SetReadPointer (0));
   assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
   assertTrue  (pRingBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, newValue1);
 
@@ -164,10 +189,35 @@ test (BytesBuffer_RingBuffer_MoveSetWritePointer_Test1)
   }
   assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)0);
 
-  //---------- Act ----------
+  //---------- Act & Assert ----------
+  assertTrue  (pRingBuffer->SetWritePointer (0));
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
   assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)0);
+  assertTrue  (pRingBuffer->SetWritePointer (1));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)1);
+  assertEqual (pRingBuffer->get_CurrentReadAddress (), (uint16_t)0);
+  assertFalse (pRingBuffer->SetWritePointer (9));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)1);
+  assertTrue  (pRingBuffer->SetWritePointer (8));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)8);
+  assertTrue  (pRingBuffer->SetWritePointer (2));
+  assertFalse (pRingBuffer->SetWritePointer (14));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)2);
+  assertTrue  (pRingBuffer->SetWritePointer (12, true));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)3);
+
+  assertTrue  (pRingBuffer->SetWritePointer (0));
   assertTrue  (pRingBuffer->MoveWritePointer (3));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)3);
+  assertTrue  (pRingBuffer->MoveWritePointer (0));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)3);
+  assertTrue  (pRingBuffer->MoveWritePointer (-2));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)1);
   assertFalse (pRingBuffer->MoveWritePointer (24));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)1);
+  assertTrue  (pRingBuffer->MoveWritePointer (-7));
+  assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)3);
+  assertTrue  (pRingBuffer->MoveWritePointer (9));
   assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)3);
   assertTrue  (pRingBuffer->WriteValueAndMovePtr (newValue1));
   assertEqual (pRingBuffer->get_CurrentWriteAddress (), (uint16_t)4);

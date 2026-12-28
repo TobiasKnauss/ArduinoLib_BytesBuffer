@@ -105,6 +105,8 @@ test (BytesBuffer_LinearBuffer_MoveSetReadPointer_Test1)
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)2);
 
   assertTrue  (pLinearBuffer->SetReadPointer (0));
+  assertFalse (pLinearBuffer->MoveReadPointer (-1));
+  assertFalse (pLinearBuffer->MoveReadPointer (-5));
   assertTrue  (pLinearBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, newValue1);
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)1);
   assertTrue  (pLinearBuffer->ReadValueAndMovePtr (valueUI8)); assertEqual (valueUI8, defaultValue);
@@ -125,15 +127,23 @@ test (BytesBuffer_LinearBuffer_MoveSetReadPointer_Test1)
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)0);
   assertTrue  (pLinearBuffer->MoveReadPointer ());
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)1);
+  assertTrue  (pLinearBuffer->MoveReadPointer (0));
+  assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)1);
   assertTrue  (pLinearBuffer->MoveReadPointer ());
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)2);
-  assertTrue  (pLinearBuffer->MoveReadPointer ());
+  assertTrue  (pLinearBuffer->MoveReadPointer (-2));
+  assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)0);
+  assertFalse (pLinearBuffer->MoveReadPointer (-1));
+  assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)0);
+  assertTrue  (pLinearBuffer->MoveReadPointer (3));
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)3);
   assertFalse (pLinearBuffer->MoveReadPointer (5));
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)3);
   assertTrue  (pLinearBuffer->MoveReadPointer (2));
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)5);
   assertFalse (pLinearBuffer->MoveReadPointer (14));
+  assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)5);
+  assertFalse (pLinearBuffer->MoveReadPointer (-8));
   assertEqual (pLinearBuffer->get_CurrentReadAddress (), (uint16_t)5);
 
   assertTrue  (pLinearBuffer->SetReadPointer (0));
@@ -195,6 +205,8 @@ test (BytesBuffer_LinearBuffer_MoveSetWritePointer_Test1)
   assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)2);
 
   assertTrue  (pLinearBuffer->SetWritePointer (0));
+  assertFalse (pLinearBuffer->MoveWritePointer (-1));
+  assertFalse (pLinearBuffer->MoveWritePointer (-5));
   for (uint16_t index = 0; index < length; index++)
   {
     assertTrue  (pLinearBuffer->WriteValueAndMovePtr (newValue2));
@@ -211,15 +223,23 @@ test (BytesBuffer_LinearBuffer_MoveSetWritePointer_Test1)
   assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)0);
   assertTrue  (pLinearBuffer->MoveWritePointer ());
   assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)1);
+  assertTrue  (pLinearBuffer->MoveWritePointer (0));
+  assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)1);
   assertTrue  (pLinearBuffer->MoveWritePointer ());
   assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)2);
-  assertTrue  (pLinearBuffer->MoveWritePointer ());
+  assertTrue  (pLinearBuffer->MoveWritePointer (-2));
+  assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)0);
+  assertFalse (pLinearBuffer->MoveWritePointer (-1));
+  assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)0);
+  assertTrue  (pLinearBuffer->MoveWritePointer (3));
   assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)3);
   assertFalse (pLinearBuffer->MoveWritePointer (9));
   assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)3);
   assertTrue  (pLinearBuffer->MoveWritePointer (5));
   assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)8);
   assertFalse (pLinearBuffer->MoveWritePointer (14));
+  assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)8);
+  assertFalse (pLinearBuffer->MoveWritePointer (-11));
   assertEqual (pLinearBuffer->get_CurrentWriteAddress (), (uint16_t)8);
 
   pLinearBuffer->Clear ();
